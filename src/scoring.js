@@ -1,6 +1,5 @@
 import { PLAYERS, GAMES } from "./config";
 
-export const player = (id) => PLAYERS.find((p) => p.id === id);
 export const opponent = (id) => PLAYERS.find((p) => p.id !== id);
 export const colorClass = (id) => `c${PLAYERS.findIndex((p) => p.id === id)}`;
 

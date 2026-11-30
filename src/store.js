@@ -1,4 +1,5 @@
-// Data storage. One document per session (same shape in both modes):
+// Data storage. Player names live in settings/players = { p1: { name, emoji }, p2: {...} }.
+// One document per session (same shape in both modes):
 //   sessions/{id} = { date: "2026-11-30", startedAt: 1764500000000,
 //                     results: { wordle: { p1: { score: "4" }, p2: { skip: true } }, ... } }
 import { FIREBASE_CONFIG } from "./config";
@@ -12,9 +13,16 @@ async function firebaseStore(cfg) {
   const [{ initializeApp }, fs] = await Promise.all([import("firebase/app"), import("firebase/firestore")]);
   const db = fs.getFirestore(initializeApp(cfg));
   const sessions = fs.collection(db, "sessions");
+  const playersDoc = fs.doc(db, "settings", "players");
 
   return {
     mode: "firebase",
+    subscribePlayers(cb, onError) {
+      return fs.onSnapshot(playersDoc, (snap) => cb(snap.data() ?? {}), onError);
+    },
+    savePlayers(players) {
+      return fs.setDoc(playersDoc, players, { merge: true });
+    },
     subscribeAll(cb, onError) {
       return fs.onSnapshot(
         sessions,
@@ -48,8 +56,27 @@ function localStore() {
     listeners.forEach((cb) => cb(data));
   };
 
+  const PLAYERS_KEY = "spousle-players";
+  const playerListeners = new Set();
+  const readPlayers = () => JSON.parse(localStorage.getItem(PLAYERS_KEY) || "{}");
+
   return {
     mode: "local",
+    subscribePlayers(cb) {
+      const onStorage = (e) => e.key === PLAYERS_KEY && cb(readPlayers());
+      window.addEventListener("storage", onStorage);
+      playerListeners.add(cb);
+      cb(readPlayers());
+      return () => {
+        playerListeners.delete(cb);
+        window.removeEventListener("storage", onStorage);
+      };
+    },
+    async savePlayers(players) {
+      const merged = { ...readPlayers(), ...players };
+      localStorage.setItem(PLAYERS_KEY, JSON.stringify(merged));
+      playerListeners.forEach((cb) => cb(merged));
+    },
     subscribeAll(cb) {
       // The storage event lets two tabs act like two devices while testing.
       const onStorage = (e) => e.key === KEY && cb(read());

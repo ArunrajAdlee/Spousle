@@ -1,16 +1,18 @@
-import { PLAYERS } from "../config";
 import { colorClass } from "../scoring";
+import { usePlayers } from "../players";
 
 export default function PlayerPicker({ onPick }) {
+  const players = Object.values(usePlayers());
   return (
     <div className="picker">
       <h1>Spousle</h1>
       <p className="muted">Who's playing on this device?</p>
-      {PLAYERS.map((p) => (
+      {players.map((p) => (
         <button key={p.id} className={`big ${colorClass(p.id)}-bg`} onClick={() => onPick(p.id)}>
           {p.emoji} {p.name}
         </button>
       ))}
+      <p className="muted small">You can change the names in Settings after picking.</p>
     </div>
   );
 }

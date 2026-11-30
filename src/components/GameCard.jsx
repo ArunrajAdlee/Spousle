@@ -1,9 +1,10 @@
-import { PLAYERS } from "../config";
 import { opponent, outcome, showScore } from "../scoring";
+import { usePlayers } from "../players";
 import PlayerTag from "./PlayerTag";
 import ScoreInput from "./ScoreInput";
 
 export default function GameCard({ game, result: r, me, isNext, onSave }) {
+  const players = Object.values(usePlayers());
   const o = outcome(game, r);
   const manual = game.scoring.type === "manual";
   const mine = r[me];
@@ -25,7 +26,7 @@ export default function GameCard({ game, result: r, me, isNext, onSave }) {
         <>
           <div className="label">Who won?</div>
           <div className="options">
-            {[...PLAYERS.map((p) => [p.id, `${p.emoji} ${p.name}`]), ["tie", "Tie"]].map(([val, label]) => (
+            {[...players.map((p) => [p.id, `${p.emoji} ${p.name}`]), ["tie", "Tie"]].map(([val, label]) => (
               <button
                 key={val}
                 className={r.winner === val ? "selected" : ""}

@@ -1,5 +1,6 @@
 import { GAMES, PLAYERS } from "../config";
-import { colorClass, computeStats, player, sessionLabel } from "../scoring";
+import { colorClass, computeStats, sessionLabel } from "../scoring";
+import { usePlayers } from "../players";
 import PlayerTag from "./PlayerTag";
 
 const [p1, p2] = PLAYERS;
@@ -26,6 +27,7 @@ function StatLine({ label, counts: c }) {
 }
 
 export default function Stats({ sessions, currentId }) {
+  const players = usePlayers();
   const { totals, sessionsWon, perGame, history, streak, streakHolder } = computeStats(sessions, currentId);
 
   if (!history.length) return <p className="muted center">No results yet. Go play something!</p>;
@@ -63,7 +65,7 @@ export default function Stats({ sessions, currentId }) {
               <span>
                 <b className="c0">{h.w[p1.id]}</b> – <b className="c1">{h.w[p2.id]}</b>{" "}
                 {h.final &&
-                  (h.winner === "tie" ? "🤝" : <span className={colorClass(h.winner)}>{player(h.winner).emoji}</span>)}
+                  (h.winner === "tie" ? "🤝" : <span className={colorClass(h.winner)}>{players[h.winner].emoji}</span>)}
               </span>
             </li>
           ))}

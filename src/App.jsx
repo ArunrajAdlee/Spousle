@@ -6,31 +6,36 @@ import PlayerPicker from "./components/PlayerPicker";
 import PlayerTag from "./components/PlayerTag";
 import Session from "./components/Session";
 import Stats from "./components/Stats";
+import Settings from "./components/Settings";
+import { PlayersContext, mergePlayers } from "./players";
 
 const ME_KEY = "spousle-me";
 
 function useStore() {
   const [store, setStore] = useState(null);
   const [data, setData] = useState({});
+  const [savedPlayers, setSavedPlayers] = useState({});
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    let unsubscribe;
+    const unsubscribers = [];
+    const onError = (err) => setError(err.message);
     createStore()
       .then((s) => {
         if (cancelled) return;
         setStore(s);
-        unsubscribe = s.subscribeAll(setData, (err) => setError(err.message));
+        unsubscribers.push(s.subscribeAll(setData, onError), s.subscribePlayers(setSavedPlayers, onError));
       })
-      .catch((err) => setError(err.message));
+      .catch(onError);
     return () => {
       cancelled = true;
-      unsubscribe?.();
+      unsubscribers.forEach((u) => u?.());
     };
   }, []);
 
-  return { store, data, error };
+  const players = useMemo(() => mergePlayers(savedPlayers), [savedPlayers]);
+  return { store, data, players, error };
 }
 
 // Re-checks the date every minute so a page left open rolls over at midnight.
@@ -44,7 +49,7 @@ function useToday() {
 }
 
 export default function App() {
-  const { store, data, error } = useStore();
+  const { store, data, players, error } = useStore();
   const today = useToday();
   const [view, setView] = useState("play");
   const [me, setMe] = useState(() => {
@@ -79,41 +84,47 @@ export default function App() {
 
   if (error) return <p className="center">Couldn't load data: {error}</p>;
   if (!store) return <p className="muted center">Loading…</p>;
-  if (!me) return <PlayerPicker onPick={chooseMe} />;
-
   return (
-    <>
-      {store.mode === "local" && (
-        <div className="banner">
-          Demo mode: results are only saved in this browser. Add your Firebase config to sync between phones.
-        </div>
+    <PlayersContext.Provider value={players}>
+      {!me ? (
+        <PlayerPicker onPick={chooseMe} />
+      ) : (
+        <>
+          {store.mode === "local" && (
+            <div className="banner">
+              Demo mode: results are only saved in this browser. Add your Firebase config to sync between phones.
+            </div>
+          )}
+          <header>
+            <h1>Spousle</h1>
+            <button className="link" onClick={() => chooseMe(null)}>
+              Playing as <PlayerTag id={me} /> · switch
+            </button>
+          </header>
+          <nav className="tabs">
+            {[["play", "Play"], ["stats", "Stats"], ["settings", "Settings"]].map(([v, label]) => (
+              <button key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <main>
+            {view === "play" ? (
+              <Session
+                session={current}
+                label={current && sessionLabel(current, sessions)}
+                me={me}
+                onSave={save}
+                onStart={startSession}
+              />
+            ) : view === "stats" ? (
+              <Stats sessions={sessions} currentId={current?.id} />
+            ) : (
+              <Settings onSave={(p) => store.savePlayers(p)} />
+            )}
+          </main>
+        </>
       )}
-      <header>
-        <h1>Spousle</h1>
-        <button className="link" onClick={() => chooseMe(null)}>
-          Playing as <PlayerTag id={me} /> · switch
-        </button>
-      </header>
-      <nav className="tabs">
-        {[["play", "Play"], ["stats", "Stats"]].map(([v, label]) => (
-          <button key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
-            {label}
-          </button>
-        ))}
-      </nav>
-      <main>
-        {view === "play" ? (
-          <Session
-            session={current}
-            label={current && sessionLabel(current, sessions)}
-            me={me}
-            onSave={save}
-            onStart={startSession}
-          />
-        ) : (
-          <Stats sessions={sessions} currentId={current?.id} />
-        )}
-      </main>
-    </>
+    </PlayersContext.Provider>
   );
 }

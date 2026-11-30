@@ -71,6 +71,21 @@ button.big { display: block; width: 100%; font-size: 1.2rem; padding: 16px; marg
 button.primary { background: var(--accent); color: #fff; }
 button.big.ghost { border: 1px dashed var(--border); }
 .empty { text-align: center; padding-top: 10vh; }
+.small { font-size: 0.85rem; }
+
+.settings h2 { margin-bottom: 12px; }
+.player-edit { display: flex; gap: 8px; margin-bottom: 10px; }
+.player-edit input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid currentColor;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 0;
+}
+.player-edit input:not(.emoji) { flex: 1; }
+.player-edit .emoji { width: 3.5em; text-align: center; }
 
 .banner {
   background: #fff4d6;
