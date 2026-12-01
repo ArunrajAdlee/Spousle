@@ -14,7 +14,12 @@ function StatLine({ label, counts: c }) {
         <span>{label}</span>
         <span>
           <b className="c0">{c[p1.id]}</b> – <b className="c1">{c[p2.id]}</b>
-          {c.tie > 0 && <span className="muted"> ({c.tie} tie{c.tie === 1 ? "" : "s"})</span>}
+          {c.tie > 0 && (
+            <span className="muted">
+              {" "}
+              ({c.tie} tie{c.tie === 1 ? "" : "s"})
+            </span>
+          )}
         </span>
       </div>
       <div className="bar">
@@ -26,33 +31,35 @@ function StatLine({ label, counts: c }) {
   );
 }
 
-export default function Stats({ sessions, currentId }) {
+export default function Stats({ sessions }) {
   const players = usePlayers();
-  const { totals, sessionsWon, perGame, history, streak, streakHolder } = computeStats(sessions, currentId);
+  const { totals, sessionsWon, perGame, history, streak, streakHolder } = computeStats(sessions);
 
   if (!history.length) return <p className="muted center">No results yet. Go play something!</p>;
 
   return (
-    <>
-      <section className="card">
-        <div className="legend">
-          <PlayerTag id={p1.id} /> vs <PlayerTag id={p2.id} />
-        </div>
-        <StatLine label="Games won" counts={totals} />
-        <StatLine label="Sessions won" counts={sessionsWon} />
-        {streak > 1 && (
-          <p>
-            🔥 <PlayerTag id={streakHolder} /> has won {streak} sessions in a row
-          </p>
-        )}
-      </section>
+    <div className="stats-grid">
+      <div>
+        <section className="card">
+          <div className="legend">
+            <PlayerTag id={p1.id} /> vs <PlayerTag id={p2.id} />
+          </div>
+          <StatLine label="Games won" counts={totals} />
+          <StatLine label="Sessions won" counts={sessionsWon} />
+          {streak > 1 && (
+            <p>
+              🔥 <PlayerTag id={streakHolder} /> has won {streak} sessions in a row
+            </p>
+          )}
+        </section>
 
-      <section className="card">
-        <h2>By game</h2>
-        {GAMES.map((g) => (
-          <StatLine key={g.id} label={g.name} counts={perGame[g.id]} />
-        ))}
-      </section>
+        <section className="card">
+          <h2>By game</h2>
+          {GAMES.map((g) => (
+            <StatLine key={g.id} label={g.name} counts={perGame[g.id]} />
+          ))}
+        </section>
+      </div>
 
       <section className="card">
         <h2>History</h2>
@@ -71,6 +78,6 @@ export default function Stats({ sessions, currentId }) {
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

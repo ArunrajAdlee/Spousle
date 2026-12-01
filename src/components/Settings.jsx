@@ -1,6 +1,24 @@
 import { useEffect, useState } from "react";
 import { colorClass } from "../scoring";
 import { usePlayers } from "../players";
+import { THEMES, useTheme } from "../theme";
+
+function ThemePicker() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <section className="card settings">
+      <h2>Theme</h2>
+      <div className="segmented">
+        {THEMES.map(([t, label]) => (
+          <button key={t} className={theme === t ? "selected" : ""} onClick={() => setTheme(t)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="muted small">Just for this device. Auto follows your phone or computer's light/dark setting.</p>
+    </section>
+  );
+}
 
 export default function Settings({ onSave }) {
   const players = usePlayers();
@@ -21,7 +39,7 @@ export default function Settings({ onSave }) {
       Object.values(draft).map((p) => [
         p.id,
         { name: p.name.trim() || players[p.id].name, emoji: p.emoji.trim() || players[p.id].emoji },
-      ])
+      ]),
     );
     setStatus("Saving…");
     try {
@@ -33,32 +51,35 @@ export default function Settings({ onSave }) {
   };
 
   return (
-    <form className="card settings" onSubmit={submit}>
-      <h2>Players</h2>
-      {Object.values(draft).map((p) => (
-        <div key={p.id} className={`player-edit ${colorClass(p.id)}`}>
-          <input
-            className="emoji"
-            aria-label="Emoji"
-            value={p.emoji}
-            maxLength={8}
-            onChange={(e) => update(p.id, "emoji", e.target.value)}
-          />
-          <input
-            aria-label="Name"
-            value={p.name}
-            maxLength={24}
-            placeholder="Name"
-            onChange={(e) => update(p.id, "name", e.target.value)}
-          />
+    <>
+      <ThemePicker />
+      <form className="card settings" onSubmit={submit}>
+        <h2>Players</h2>
+        {Object.values(draft).map((p) => (
+          <div key={p.id} className={`player-edit ${colorClass(p.id)}`}>
+            <input
+              className="emoji"
+              aria-label="Emoji"
+              value={p.emoji}
+              maxLength={8}
+              onChange={(e) => update(p.id, "emoji", e.target.value)}
+            />
+            <input
+              aria-label="Name"
+              value={p.name}
+              maxLength={24}
+              placeholder="Name"
+              onChange={(e) => update(p.id, "name", e.target.value)}
+            />
+          </div>
+        ))}
+        <div className="row">
+          <span className="muted">{status}</span>
+          <button type="submit" className="primary">
+            Save
+          </button>
         </div>
-      ))}
-      <div className="row">
-        <span className="muted">{status}</span>
-        <button type="submit" className="primary">
-          Save
-        </button>
-      </div>
-    </form>
+      </form>
+    </>
   );
 }

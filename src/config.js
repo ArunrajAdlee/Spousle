@@ -1,58 +1,92 @@
 // ─── Players ──────────────────────────────────────────────────────────────
-// Change the names/emoji to yours. Keep the ids ("p1", "p2") stable once you
-// start recording results — they're what the saved data refers to.
+// Default names/emoji (you can change them in the app's Settings tab). Keep the
+// ids ("p1", "p2") stable — they're what the saved results refer to.
 export const PLAYERS = [
-  { id: 'p1', name: 'Player 1', emoji: '🦊' },
-  { id: 'p2', name: 'Player 2', emoji: '🐼' },
+  { id: 'p1', name: 'Arun', emoji: '🦊' },
+  { id: 'p2', name: 'Anika', emoji: '🐼' },
 ];
 
 // ─── Games ────────────────────────────────────────────────────────────────
-// Played in this order. Keep each `id` stable once results exist.
-//
-// scoring.type:
-//   "choice" – pick one of `options`; position in the list decides who wins
-//   "number" – type a number between min and max
-//   "manual" – no score, just tap who won
-// scoring.better: "lower" or "higher" (ignored for "manual")
+// The library shown on the Games tab; Versus shuffles all of them each round.
+// Keep each `id` stable once results exist.
 export const GAMES = [
   {
     id: 'wordle',
     name: 'Wordle',
     url: 'https://www.nytimes.com/games/wordle/index.html',
-    scoring: {
-      type: 'choice',
-      label: 'Guesses',
-      options: ['1', '2', '3', '4', '5', '6', 'X'],
-      better: 'lower',
-    },
   },
   {
     id: 'connections',
     name: 'Connections',
     url: 'https://www.nytimes.com/games/connections',
-    scoring: {
-      type: 'choice',
-      label: 'Mistakes',
-      options: ['0', '1', '2', '3', 'Failed'],
-      better: 'lower',
-    },
   },
   {
     id: 'bracket-city',
     name: 'Bracket City',
     url: 'https://www.theatlantic.com/games/bracket-city/',
-    scoring: {
-      type: 'number',
-      label: 'Score',
-      min: 0,
-      max: 100,
-      better: 'higher',
-    },
   },
+  {
+    id: 'strands',
+    name: 'Strands',
+    url: 'https://www.nytimes.com/games/strands',
+  },
+  {
+    id: 'minicrossword',
+    name: 'MiniCrossword',
+    url: 'https://minicrossword.com/',
+  },
+  { id: 'squaredle', name: 'Squaredle', url: 'https://squaredle.app/' },
+  { id: 'waffle', name: 'Waffle', url: 'https://wafflegame.net/daily' },
+  { id: 'verticle', name: 'Verticle', url: 'https://verticle.netlify.app/' },
+  { id: 'xordle', name: 'Xordle', url: 'https://xordle.org/' },
+  { id: 'feudle', name: 'Feudle', url: 'https://googlefeud.com/feudle/' },
+  { id: 'jumblie', name: 'Jumblie', url: 'https://jumblie.com/' },
+  { id: 'angledle', name: 'Angledle', url: 'https://angledle.com/' },
+  { id: 'nerdle', name: 'Nerdle', url: 'https://nerdlegame.com/?st=0' },
+  { id: 'dodeku', name: 'Dodeku', url: 'https://dodeku.com/' },
+  { id: 'padlock', name: 'Padlock', url: 'https://www.padlockgame.net/' },
+  { id: 'sudoku', name: 'Sudoku', url: 'https://sudoku.com/' },
+  { id: 'minigolfie', name: 'Minigolfle', url: 'https://minigolfle.com/' },
+  { id: 'flagle', name: 'Flagle', url: 'https://www.flagle.io/' },
+  { id: 'spellcheck', name: 'SpellCheck', url: 'https://spellcheck.xyz/' },
+  {
+    id: 'wikipedia-game',
+    name: 'Wikipedia game',
+    url: 'https://www.thewikigamedaily.com/',
+  },
+  {
+    id: 'sedecordle',
+    name: 'Sedecordle',
+    url: 'https://sedecordle.com/?mode=daily',
+  },
+  {
+    id: 'size-it-up',
+    name: 'Size It Up',
+    url: 'https://magnitudle.com/size-it-up',
+  },
+  { id: 'timed', name: 'Timed', url: 'https://freehand.fun/timed' },
+  { id: 'dropped', name: 'Dropped', url: 'https://freehand.fun/dropped' },
+  { id: 'marked', name: 'Marked', url: 'https://freehand.fun/marked' },
+  {
+    id: 'got-rhythm',
+    name: 'Got Rhythm?',
+    url: 'https://www.concerthotels.com/got-rhythm',
+  },
+  {
+    id: 'reaction-time',
+    name: 'Reaction Time',
+    url: 'https://humanbenchmark.com/tests/reactiontime',
+  },
+  {
+    id: 'verbal-memory',
+    name: 'Verbal Memory',
+    url: 'https://humanbenchmark.com/tests/verbal-memory',
+  },
+  { id: 'type-racer', name: 'Type Racer', url: 'https://play.typeracer.com/' },
 ];
 
 // ─── Firebase ─────────────────────────────────────────────────────────────
-// Paste the config object from the Firebase console here (see README.md).
+// Paste the config object from the Firebase console here.
 // While this is null the site runs in "demo mode": results are saved only in
 // this browser, so you can try it out before setting Firebase up.
 export const FIREBASE_CONFIG = {

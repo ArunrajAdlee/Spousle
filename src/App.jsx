@@ -1,20 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PLAYERS } from "./config";
 import { createStore } from "./store";
-import { sessionLabel, sessionTally, sortSessions, todayKey } from "./scoring";
+import { sessionLabel, sortSessions, todayKey } from "./scoring";
+import { canAdvance, canStart, lobbyRev, versusActive, versusTotal } from "./versus";
 import PlayerPicker from "./components/PlayerPicker";
 import PlayerTag from "./components/PlayerTag";
-import Session from "./components/Session";
+import Versus from "./components/Versus";
+import Games from "./components/Games";
 import Stats from "./components/Stats";
 import Settings from "./components/Settings";
 import { PlayersContext, mergePlayers } from "./players";
 
 const ME_KEY = "spousle-me";
+const VIEW_KEY = "spousle-view";
+const TABS = [
+  ["versus", "Versus"],
+  ["games", "Games"],
+  ["stats", "Stats"],
+  ["settings", "Settings"],
+];
 
 function useStore() {
   const [store, setStore] = useState(null);
   const [data, setData] = useState({});
   const [savedPlayers, setSavedPlayers] = useState({});
+  const [lobby, setLobby] = useState({});
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -25,7 +35,11 @@ function useStore() {
       .then((s) => {
         if (cancelled) return;
         setStore(s);
-        unsubscribers.push(s.subscribeAll(setData, onError), s.subscribePlayers(setSavedPlayers, onError));
+        unsubscribers.push(
+          s.subscribeAll(setData, onError),
+          s.subscribePlayers(setSavedPlayers, onError),
+          s.subscribeLobby(setLobby, onError),
+        );
       })
       .catch(onError);
     return () => {
@@ -35,7 +49,7 @@ function useStore() {
   }, []);
 
   const players = useMemo(() => mergePlayers(savedPlayers), [savedPlayers]);
-  return { store, data, players, error };
+  return { store, data, players, lobby, error };
 }
 
 // Re-checks the date every minute so a page left open rolls over at midnight.
@@ -49,19 +63,23 @@ function useToday() {
 }
 
 export default function App() {
-  const { store, data, players, error } = useStore();
+  const { store, data, players, lobby, error } = useStore();
   const today = useToday();
-  const [view, setView] = useState("play");
+  const [view, setView] = useState(() => {
+    const saved = localStorage.getItem(VIEW_KEY);
+    return TABS.some(([v]) => v === saved) ? saved : "versus";
+  });
   const [me, setMe] = useState(() => {
     const saved = localStorage.getItem(ME_KEY);
     return PLAYERS.some((p) => p.id === saved) ? saved : null;
   });
 
   const sessions = useMemo(() => sortSessions(data), [data]);
-  // The current session is the newest one, as long as it's from today or
-  // still unfinished (so a session that runs past midnight isn't lost).
   const latest = sessions[0];
-  const current = latest && (latest.date === today || sessionTally(latest).pending > 0) ? latest : null;
+  // The Versus being played right now, if any.
+  const active = versusActive(latest) ? latest : null;
+  // Today's most recent finished Versus, shown as a summary in the lobby.
+  const lastFinished = !active && latest?.versus && latest.date === today ? latest : null;
 
   const chooseMe = (id) => {
     if (id) localStorage.setItem(ME_KEY, id);
@@ -69,21 +87,53 @@ export default function App() {
     setMe(id);
   };
 
+  const changeView = (v) => {
+    localStorage.setItem(VIEW_KEY, v);
+    setView(v);
+  };
+
   const fail = (err) => alert(`Couldn't save: ${err.message}`);
 
-  const save = useCallback(
-    (sessionId, gameId, key, value) => store.setResult(sessionId, gameId, key, value).catch(fail),
-    [store]
-  );
+  // Whenever an update shows both players ready (or both pressed Next), try to
+  // start (or advance). Both phones may try at once; the transaction makes
+  // sure it only happens once. Each attempt is made once per step.
+  const attempted = useRef(new Set());
+  const attemptOnce = (key, run) => {
+    if (attempted.current.has(key)) return;
+    attempted.current.add(key);
+    run()
+      .then((done) => !done && attempted.current.delete(key)) // nothing happened yet: retry on the next update
+      .catch((err) => {
+        attempted.current.delete(key);
+        console.error(err);
+      });
+  };
+  useEffect(() => {
+    if (store && canStart(lobby)) attemptOnce(`start:${lobbyRev(lobby)}`, () => store.tryStart(todayKey()));
+  }, [store, lobby]);
+  useEffect(() => {
+    if (store && canAdvance(active)) {
+      attemptOnce(`next:${active.id}:${active.versus.index}`, () => store.tryAdvance(active.id, active.versus.index));
+    }
+  }, [store, active]);
 
-  const startSession = () => {
-    if (current && sessionTally(current).pending > 0 && !confirm("This session isn't finished. Start a new one anyway?"))
-      return;
-    store.createSession(todayKey()).catch(fail);
+  const versusActions = {
+    onReady: (ready) => store.setReady(me, ready, lobbyRev(lobby)).catch(fail),
+    onOption: (key, value) => store.setOption(key, value).catch(fail),
+    onToggleGame: (gameId, include) => store.toggleGame(gameId, include).catch(fail),
+    onPick: (gameId, pick) => store.pickWinner(active.id, gameId, me, pick).catch(fail),
+    onNext: () => store.pressNext(active.id, me, active.versus.index).catch(fail),
+    onChoose: (gameId) => store.chooseNext(active.id, me, gameId).catch(fail),
+    onEnd: () => {
+      if (confirm("End this Versus now? Games you haven't played won't count.")) {
+        store.endVersus(active.id, versusTotal(active.versus)).catch(fail);
+      }
+    },
   };
 
   if (error) return <p className="center">Couldn't load data: {error}</p>;
   if (!store) return <p className="muted center">Loading…</p>;
+
   return (
     <PlayersContext.Provider value={players}>
       {!me ? (
@@ -95,33 +145,33 @@ export default function App() {
               Demo mode: results are only saved in this browser. Add your Firebase config to sync between phones.
             </div>
           )}
-          <header>
+          <header className="topbar">
             <h1>Spousle</h1>
-            <button className="link" onClick={() => chooseMe(null)}>
+            <nav className="tabs">
+              {TABS.map(([v, label]) => (
+                <button key={v} className={view === v ? "active" : ""} onClick={() => changeView(v)}>
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <button className="link whoami" onClick={() => chooseMe(null)}>
               Playing as <PlayerTag id={me} /> · switch
             </button>
           </header>
-          <nav className="tabs">
-            {[["play", "Play"], ["stats", "Stats"], ["settings", "Settings"]].map(([v, label]) => (
-              <button key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
-                {label}
-              </button>
-            ))}
-          </nav>
           <main>
-            {view === "play" ? (
-              <Session
-                session={current}
-                label={current && sessionLabel(current, sessions)}
+            {view === "versus" && (
+              <Versus
+                active={active}
+                lastFinished={lastFinished}
+                label={active && sessionLabel(active, sessions)}
+                lobby={lobby}
                 me={me}
-                onSave={save}
-                onStart={startSession}
+                {...versusActions}
               />
-            ) : view === "stats" ? (
-              <Stats sessions={sessions} currentId={current?.id} />
-            ) : (
-              <Settings onSave={(p) => store.savePlayers(p)} />
             )}
+            {view === "games" && <Games />}
+            {view === "stats" && <Stats sessions={sessions} />}
+            {view === "settings" && <Settings onSave={(p) => store.savePlayers(p)} />}
           </main>
         </>
       )}
