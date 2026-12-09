@@ -1,7 +1,7 @@
 // Versus match rules. Pure functions, shared by the stores and the UI.
 //
 // Lobby (settings/lobby):
-//   { options: { count: 5 | 15 | 25 | "max", order: "random" | "loser", exclude: [gameIds], stakes: "" },
+//   { options: { count: 1 | 5 | 15 | 25 | "max", order: "random" | "loser", exclude: [gameIds], stakes: "" },
 //     rev: 3,                 // bumped whenever options change or a match starts
 //     ready: { p1: 3 } }      // a player is ready only if their value equals the current rev
 //
@@ -19,7 +19,7 @@
 // device sees both flags first (see canStart / canAdvance).
 import { GAMES, PLAYERS } from "./config";
 
-export const COUNT_OPTIONS = [5, 15, 25, "max"];
+export const COUNT_OPTIONS = [1, 5, 15, 25, "max"];
 export const DEFAULT_OPTIONS = { count: 5, order: "random", exclude: [], stakes: "" };
 
 export const withDefaults = (options) => ({ ...DEFAULT_OPTIONS, ...options });

@@ -83,7 +83,8 @@ export const GAMES = [
     url: 'https://humanbenchmark.com/tests/verbal-memory',
   },
   { id: 'type-racer', name: 'Type Racer', url: 'https://play.typeracer.com/' },
-];
+  { id: 'krillion', name: 'Krillion', url: 'https://krillion.io/' },
+].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })); // shown A–Z everywhere
 
 // ─── Firebase ─────────────────────────────────────────────────────────────
 // Paste the config object from the Firebase console here.
