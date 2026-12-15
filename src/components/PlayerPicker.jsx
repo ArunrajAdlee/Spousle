@@ -1,5 +1,6 @@
 import { colorClass } from "../scoring";
 import { usePlayers } from "../players";
+import Avatar from "./Avatar";
 
 export default function PlayerPicker({ onPick }) {
   const players = Object.values(usePlayers());
@@ -9,7 +10,7 @@ export default function PlayerPicker({ onPick }) {
       <p className="muted">Who's playing on this device?</p>
       {players.map((p) => (
         <button key={p.id} className={`big ${colorClass(p.id)}-bg`} onClick={() => onPick(p.id)}>
-          {p.emoji} {p.name}
+          <Avatar id={p.id} size="lg" /> {p.name}
         </button>
       ))}
       <p className="muted small">You can change the names in Settings after picking.</p>

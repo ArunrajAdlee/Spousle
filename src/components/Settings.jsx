@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { colorClass } from "../scoring";
 import { usePlayers } from "../players";
+import Avatar from "./Avatar";
 import { THEMES, useTheme } from "../theme";
 
 function ThemePicker() {
@@ -55,24 +56,33 @@ export default function Settings({ onSave }) {
       <ThemePicker />
       <form className="card settings" onSubmit={submit}>
         <h2>Players</h2>
-        {Object.values(draft).map((p) => (
-          <div key={p.id} className={`player-edit ${colorClass(p.id)}`}>
-            <input
-              className="emoji"
-              aria-label="Emoji"
-              value={p.emoji}
-              maxLength={8}
-              onChange={(e) => update(p.id, "emoji", e.target.value)}
-            />
-            <input
-              aria-label="Name"
-              value={p.name}
-              maxLength={24}
-              placeholder="Name"
-              onChange={(e) => update(p.id, "name", e.target.value)}
-            />
-          </div>
-        ))}
+        <div className="profiles">
+          {Object.values(draft).map((p) => (
+            <div key={p.id} className={`profile ${colorClass(p.id)}`}>
+              <div className="profile-pic">
+                {p.avatar ? (
+                  <Avatar id={p.id} size="xl" />
+                ) : (
+                  <input
+                    className="profile-emoji"
+                    aria-label="Emoji"
+                    value={p.emoji}
+                    maxLength={8}
+                    onChange={(e) => update(p.id, "emoji", e.target.value)}
+                  />
+                )}
+              </div>
+              <input
+                className="profile-name"
+                aria-label="Name"
+                value={p.name}
+                maxLength={24}
+                placeholder="Name"
+                onChange={(e) => update(p.id, "name", e.target.value)}
+              />
+            </div>
+          ))}
+        </div>
         <div className="row">
           <span className="muted">{status}</span>
           <button type="submit" className="primary">

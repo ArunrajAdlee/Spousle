@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { GAMES, PLAYERS } from "../config";
 import { colorClass, opponent, sessionTally } from "../scoring";
-import { usePlayers } from "../players";
 import {
   COUNT_OPTIONS,
   chooser,
@@ -25,7 +24,7 @@ export default function Versus({ active, lastFinished, label, lobby, me, ...acti
   return <Lobby finished={lastFinished} lobby={lobby} me={me} {...actions} />;
 }
 
-function Scoreline({ session }) {
+export function Scoreline({ session }) {
   const t = sessionTally(session);
   const [p1, p2] = PLAYERS;
   return (
@@ -39,7 +38,7 @@ function Scoreline({ session }) {
   );
 }
 
-function Stakes({ text, loser }) {
+export function Stakes({ text, loser }) {
   if (!text) return null;
   return (
     <div className="stakes">
@@ -300,7 +299,6 @@ function ChooseNext({ session, me, onChoose }) {
 }
 
 function GameRound({ session, me, onPick }) {
-  const players = usePlayers();
   const v = session.versus;
   const gameId = currentGameId(v);
   const game = gameById(gameId);
@@ -314,8 +312,7 @@ function GameRound({ session, me, onPick }) {
     ["tie", "🤝 Tie"],
     ["none", "Skip"],
   ];
-  const pickLabel = (val) =>
-    val === "tie" ? "Tie" : val === "none" ? "Skip" : `${players[val].emoji} ${players[val].name}`;
+  const pickLabel = (val) => (val === "tie" ? "Tie" : val === "none" ? "Skip" : <PlayerTag id={val} />);
 
   return (
     <article className="card versus-card area-main">

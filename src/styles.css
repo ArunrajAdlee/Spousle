@@ -180,7 +180,7 @@ button:disabled:hover { border-color: var(--border); }
 .setting .label.row { padding: 0; }
 .setting .muted.small { margin-top: 6px; }
 .segmented { display: flex; gap: 6px; flex-wrap: wrap; }
-.segmented button { flex: 1; min-width: 64px; white-space: nowrap; }
+.segmented button { flex: 1; min-width: max-content; padding: 8px 10px; white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border-radius: 999px; padding: 6px 14px; min-height: 38px; color: var(--muted); }
 .chip.on { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: var(--accent); color: var(--text); }
@@ -212,18 +212,70 @@ input.text {
 
 .settings h2 { margin-bottom: 12px; }
 .settings + .settings { margin-top: 16px; }
-.player-edit { display: flex; gap: 8px; margin-bottom: 10px; }
-.player-edit input {
+/* Settings → Players: a profile card per player with a large headshot */
+.profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 16px;
+  border: 1px solid var(--border);
+  border-top: 4px solid currentColor;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.profile-pic {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 180px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 65%, color-mix(in srgb, currentColor 28%, transparent), transparent 68%);
+}
+.avatar.xl { width: auto; height: 170px; margin: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+.profile-emoji {
+  width: 2.2em;
+  height: 2.2em;
+  align-self: center;
+  font-size: 3.5rem;
+  text-align: center;
+  border: none;
+  background: transparent;
+}
+.profile-name {
+  width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-left: 4px solid currentColor;
   border-radius: 10px;
-  background: var(--bg);
+  background: var(--card);
   color: var(--text);
-  min-width: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
 }
-.player-edit input:not(.emoji) { flex: 1; }
-.player-edit .emoji { width: 3.5em; text-align: center; }
+
+/* Player pictures */
+.player-tag { white-space: nowrap; }
+/* Inside a tag, the picture hugs the name with a fixed gap, so spacing matches for both players
+   and the name keeps the same baseline as the text around it. */
+/* Next to a name, the picture is only as wide as the photo itself (no empty square space). */
+.player-tag .avatar { width: auto; margin-right: 0.3em; }
+/* Every picture sits in the same square box (whatever the photo's shape), so they line up. */
+.avatar {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  vertical-align: middle;
+  margin: -0.3em 0.15em -0.25em 0;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+.avatar.lg { width: 2.6em; height: 2.6em; margin: -0.5em 0.3em -0.5em 0; }
+.avatar-emoji.lg { font-size: 1.4em; }
+
 
 .banner {
   background: var(--banner-bg);
@@ -310,8 +362,57 @@ input.text {
 .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); margin-top: 4px; }
 .bar span { display: block; height: 100%; }
 .history { list-style: none; padding: 0; margin: 8px 0 0; }
-.history li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.history li { border-bottom: 1px solid var(--border); }
 .history li:last-child { border-bottom: none; }
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 6px;
+  margin: 2px 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+.history-row:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.history-row > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.history-row > span:last-child .avatar { margin: 0 0 0 4px; }
+.history-row .chevron { color: var(--muted); margin-left: 6px; }
+
+/* Session detail dialog */
+dialog.session-detail {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+dialog.session-detail::backdrop { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); }
+.dialog-body { padding: 20px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.dialog-head h2 { font-size: 1.3rem; }
+button.close { border: none; background: none; font-size: 1.1rem; color: var(--muted); }
+.session-detail .scoreboard { padding: 12px 0 4px; }
+.detail-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.detail-list li {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.detail-list .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.detail-list .game { display: flex; flex-direction: column; }
+.detail-list .picked-by { margin-top: 2px; }
+.detail-list .outcome { text-align: right; white-space: nowrap; }
+.detail-list li.unplayed .game { color: var(--muted); }
 
 /* ─── Layout: stacked on phones, columns on wide screens ─────────────── */
 .split {
@@ -368,7 +469,7 @@ input.text {
   .game-link { min-height: 140px; padding: 20px; }
   .game-name { font-size: 1.3rem; }
 
-  .settings { max-width: 560px; margin: 0 auto; }
+  .settings { max-width: 720px; margin: 0 auto; }
 }
 
 /* ─── Large monitors (1920×1080 and up) ──────────────────────────────── */
@@ -394,3 +495,14 @@ input.text {
   .game-link { min-height: 170px; padding: 24px; }
   .game-name { font-size: 1.4rem; }
 }
+
+/* Stats: best games + sortable By game */
+.best-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.best-title { margin-bottom: 6px; }
+.best ul { list-style: none; padding: 0; margin: 0; }
+.best li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 0.95rem; }
+.sort-picker { margin: 10px 0 6px; }
+.sort-picker button { padding: 6px 8px; font-size: 0.9rem; min-height: 38px; }
+.sort-picker .avatar { margin: -0.3em 0.25em -0.25em 0; }
+.lead-badge { margin-left: 8px; font-size: 0.8rem; font-weight: 700; }
+.show-unplayed { display: block; margin: 8px auto 0; }

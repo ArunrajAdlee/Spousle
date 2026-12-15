@@ -1,9 +1,10 @@
 // ─── Players ──────────────────────────────────────────────────────────────
 // Default names/emoji (you can change them in the app's Settings tab). Keep the
 // ids ("p1", "p2") stable — they're what the saved results refer to.
+// `avatar` is a picture in src/assets/avatars/, shown instead of the emoji.
 export const PLAYERS = [
-  { id: 'p1', name: 'Arun', emoji: '🦊' },
-  { id: 'p2', name: 'Anika', emoji: '🐼' },
+  { id: 'p1', name: 'Arun', emoji: '🦊', avatar: 'p1.webp' },
+  { id: 'p2', name: 'Anika', emoji: '🐼', avatar: 'p2.webp' },
 ];
 
 // ─── Games ────────────────────────────────────────────────────────────────
@@ -35,7 +36,11 @@ export const GAMES = [
     name: 'MiniCrossword',
     url: 'https://minicrossword.com/',
   },
-  { id: 'squaredle', name: 'Squaredle', url: 'https://squaredle.app/' },
+  {
+    id: 'squaredle',
+    name: 'Squaredle',
+    url: 'https://squaredle.app/?level=xp',
+  },
   { id: 'waffle', name: 'Waffle', url: 'https://wafflegame.net/daily' },
   { id: 'verticle', name: 'Verticle', url: 'https://verticle.netlify.app/' },
   { id: 'xordle', name: 'Xordle', url: 'https://xordle.org/' },
@@ -84,7 +89,30 @@ export const GAMES = [
   },
   { id: 'type-racer', name: 'Type Racer', url: 'https://play.typeracer.com/' },
   { id: 'krillion', name: 'Krillion', url: 'https://krillion.io/' },
-].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })); // shown A–Z everywhere
+  {
+    id: 'battleship',
+    name: 'Battleship',
+    url: 'https://papergames.io/en/battleship',
+  },
+  {
+    id: 'connect-4',
+    name: 'Connect 4',
+    url: 'https://papergames.io/en/connect4',
+  },
+  {
+    id: 'trivia-duel',
+    name: 'Trivia Duel',
+    url: 'https://www.triviaduel.com/',
+  },
+  { id: 'costcodle', name: 'Costcodle', url: 'https://costcodle.com/' },
+  {
+    id: 'timeguessr',
+    name: 'TimeGuessr',
+    url: 'https://timeguessr.com/play?mode=daily',
+  },
+].sort((a, b) =>
+  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+); // shown A–Z everywhere
 
 // ─── Firebase ─────────────────────────────────────────────────────────────
 // Paste the config object from the Firebase console here.
