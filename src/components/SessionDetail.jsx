@@ -8,12 +8,13 @@ import { Scoreline, Stakes } from "./Versus";
 const gameName = (id) => GAMES.find((g) => g.id === id)?.name ?? id;
 const isPlayer = (id) => PLAYERS.some((p) => p.id === id);
 
+// Icon first, then the label, so icons, pictures and names each line up in a column.
 function Result({ value }) {
   if (value === "tie") return <span>🤝 Tie</span>;
-  if (value === "none") return <span className="muted">Skipped</span>;
+  if (value === "none") return <span className="muted">⏭️ Skipped</span>;
   return (
     <span>
-      <PlayerTag id={value} /> 🏆
+      🏆 <PlayerTag id={value} />
     </span>
   );
 }

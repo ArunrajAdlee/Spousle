@@ -379,7 +379,14 @@ input.text {
 }
 .history-row:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .history-row > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
-.history-row > span:last-child .avatar { margin: 0 0 0 4px; }
+.history-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8em;
+  margin-left: 4px;
+}
+.history-mark .avatar { margin: 0; }
 .history-row .chevron { color: var(--muted); margin-left: 6px; }
 
 /* Session detail dialog */
@@ -411,7 +418,16 @@ button.close { border: none; background: none; font-size: 1.1rem; color: var(--m
 .detail-list .num { color: var(--muted); font-variant-numeric: tabular-nums; }
 .detail-list .game { display: flex; flex-direction: column; }
 .detail-list .picked-by { margin-top: 2px; }
-.detail-list .outcome { text-align: right; white-space: nowrap; }
+/* Results sit in a fixed, left-aligned column; pictures use the same square so names line up. */
+.detail-list li { grid-template-columns: 2em minmax(0, 1fr) 8.5em; }
+.detail-list .outcome { text-align: left; white-space: nowrap; }
+/* Wherever names are stacked in a list, pictures use the same square so the names line up. */
+.detail-list .outcome .player-tag .avatar,
+.ready-list .player-tag .avatar,
+.best-title .player-tag .avatar { width: 1.6em; object-position: center; }
+@media (max-width: 480px) {
+  .detail-list li { grid-template-columns: 1.5em minmax(0, 1fr) 6.8em; }
+}
 .detail-list li.unplayed .game { color: var(--muted); }
 
 /* ─── Layout: stacked on phones, columns on wide screens ─────────────── */

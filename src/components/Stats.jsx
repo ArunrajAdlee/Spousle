@@ -207,7 +207,10 @@ export default function Stats({ sessions }) {
                 </span>
                 <span>
                   <b className="c0">{h.w[p1.id]}</b> – <b className="c1">{h.w[p2.id]}</b>{" "}
-                  {h.final && (h.winner === "tie" ? "🤝" : <Avatar id={h.winner} />)}
+                  {/* Fixed-width slot, so a picture, 🤝 or nothing all line up. */}
+                  <span className="history-mark">
+                    {h.final && (h.winner === "tie" ? "🤝" : <Avatar id={h.winner} />)}
+                  </span>
                   <span className="chevron">›</span>
                 </span>
               </button>

@@ -110,6 +110,21 @@ export const GAMES = [
     name: 'TimeGuessr',
     url: 'https://timeguessr.com/play?mode=daily',
   },
+  {
+    id: 'foodguessr',
+    name: 'Foodguessr',
+    url: 'https://www.foodguessr.com/game/daily',
+  },
+  {
+    id: 'higherlowergame',
+    name: 'Higher or Lower',
+    url: 'https://www.higherlowergame.com/',
+  },
+  {
+    id: 'cartogle',
+    name: 'Cartogle',
+    url: 'https://www.cartogle.com/',
+  },
 ].sort((a, b) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
 ); // shown A–Z everywhere
