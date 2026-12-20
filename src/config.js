@@ -92,7 +92,7 @@ export const GAMES = [
   {
     id: 'battleship',
     name: 'Battleship',
-    url: 'https://papergames.io/en/battleship',
+    url: 'https://battleships.io/',
   },
   {
     id: 'connect-4',
@@ -124,6 +124,21 @@ export const GAMES = [
     id: 'cartogle',
     name: 'Cartogle',
     url: 'https://www.cartogle.com/',
+  },
+  {
+    id: '8-ball-pool',
+    name: '8 Ball Pool',
+    url: 'https://foony.com/games/8-ball-pool-online-billiards',
+  },
+  {
+    id: 'meerca-chase',
+    name: 'Meerca Chase',
+    url: 'https://www.neopets.com/games/game.phtml?game_id=500&size=regular&quality=high&play=true',
+  },
+  {
+    id: 'hasee-bounce',
+    name: 'Hasee Bounce',
+    url: 'https://www.neopets.com/games/game.phtml?game_id=368&size=regular&quality=high&play=true',
   },
 ].sort((a, b) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
