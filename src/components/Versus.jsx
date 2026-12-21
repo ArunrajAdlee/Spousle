@@ -194,7 +194,10 @@ function MatchSettings({ options, onOption, onToggleGame }) {
             const on = !options.exclude.includes(g.id);
             return (
               <button key={g.id} className={`chip ${on ? "on" : ""}`} onClick={() => onToggleGame(g.id, !on)}>
-                {on ? "✓ " : ""}
+                {/* ✓ when included, ✕ when not, in a fixed-width slot so the pill keeps its width. */}
+                <span className="chip-check" aria-hidden="true">
+                  {on ? "✓" : "✕"}
+                </span>
                 {g.name}
               </button>
             );

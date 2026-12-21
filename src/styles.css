@@ -184,6 +184,8 @@ button:disabled:hover { border-color: var(--border); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border-radius: 999px; padding: 6px 14px; min-height: 38px; color: var(--muted); }
 .chip.on { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: var(--accent); color: var(--text); }
+.chip-check { display: inline-block; width: 1em; margin-right: 0.3em; text-align: center; }
+.chip:not(.on) .chip-check { opacity: 0.6; }
 .chips.choose { justify-content: center; margin-top: 16px; }
 .chips.choose .chip { color: var(--text); font-size: 1.05rem; padding: 10px 18px; min-height: 44px; }
 input.text {
