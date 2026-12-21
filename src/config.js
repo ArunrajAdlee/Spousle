@@ -160,9 +160,10 @@ export const GAMES = [
     name: 'High Horns',
     url: 'https://highhorns.clevergoat.com/',
   },
-].sort((a, b) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-); // shown A–Z everywhere
+]
+  // `added` remembers the order games were added to this list (for "Recently added" sorting).
+  .map((g, i) => ({ ...g, added: i }))
+  .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })); // A–Z by default
 
 // ─── Firebase ─────────────────────────────────────────────────────────────
 // Paste the config object from the Firebase console here.

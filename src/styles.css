@@ -519,8 +519,13 @@ button.close { border: none; background: none; font-size: 1.1rem; color: var(--m
 .best-title { margin-bottom: 6px; }
 .best ul { list-style: none; padding: 0; margin: 0; }
 .best li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 0.95rem; }
-.sort-picker { margin: 10px 0 6px; }
+.sort-picker { margin: 10px 0 14px; }
 .sort-picker button { padding: 6px 8px; font-size: 0.9rem; min-height: 38px; }
 .sort-picker .avatar { margin: -0.3em 0.25em -0.25em 0; }
 .lead-badge { margin-left: 8px; font-size: 0.8rem; font-weight: 700; }
 .show-unplayed { display: block; margin: 8px auto 0; }
+
+/* Games tab: sort picker + play counts */
+.library + .sort-picker, .sort-picker + .library { margin-top: 12px; }
+.game-plays { white-space: nowrap; }
+.library-sort { max-width: 420px; margin-bottom: 12px; }

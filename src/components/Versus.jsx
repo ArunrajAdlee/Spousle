@@ -14,14 +14,15 @@ import {
   withDefaults,
 } from "../versus";
 import PlayerTag from "./PlayerTag";
+import { GameSortPicker, sortGames, useGameSort } from "../gameSort";
 
 const gameById = (id) => GAMES.find((g) => g.id === id);
 
 // active: the Versus being played (or null). lastFinished: today's last
 // finished Versus, for the lobby summary. lobby: { ready, options }.
-export default function Versus({ active, lastFinished, label, lobby, me, ...actions }) {
+export default function Versus({ active, lastFinished, label, lobby, me, counts, ...actions }) {
   if (active) return <VersusGame session={active} label={label} me={me} {...actions} />;
-  return <Lobby finished={lastFinished} lobby={lobby} me={me} {...actions} />;
+  return <Lobby finished={lastFinished} lobby={lobby} me={me} counts={counts} {...actions} />;
 }
 
 export function Scoreline({ session }) {
@@ -54,7 +55,7 @@ export function Stakes({ text, loser }) {
 }
 
 // ─── Lobby ────────────────────────────────────────────────────────────────
-function Lobby({ finished, lobby, me, onReady, onOption, onToggleGame }) {
+function Lobby({ finished, lobby, me, counts, onReady, onOption, onToggleGame }) {
   const imReady = isReady(lobby, me);
   const options = withDefaults(lobby?.options);
   const noGames = selectedGames(options).length === 0;
@@ -86,7 +87,7 @@ function Lobby({ finished, lobby, me, onReady, onOption, onToggleGame }) {
     <div className="split">
       {summary && <div className="area-score">{summary}</div>}
 
-      <MatchSettings options={options} onOption={onOption} onToggleGame={onToggleGame} />
+      <MatchSettings options={options} counts={counts} onOption={onOption} onToggleGame={onToggleGame} />
 
       <section className="card lobby area-actions">
         <h2>{finished ? "Rematch?" : "Ready up"}</h2>
@@ -129,7 +130,8 @@ function Segmented({ value, choices, onChange }) {
   );
 }
 
-function MatchSettings({ options, onOption, onToggleGame }) {
+function MatchSettings({ options, counts, onOption, onToggleGame }) {
+  const [sort, setSort] = useGameSort("versus");
   const selected = selectedGames(options);
   const [stakes, setStakes] = useState(options.stakes);
   // Pick up changes made on the other phone.
@@ -189,8 +191,9 @@ function MatchSettings({ options, onOption, onToggleGame }) {
             </button>
           </span>
         </div>
+        <GameSortPicker sort={sort} onChange={setSort} />
         <div className="chips">
-          {GAMES.map((g) => {
+          {sortGames(sort, counts).map((g) => {
             const on = !options.exclude.includes(g.id);
             return (
               <button key={g.id} className={`chip ${on ? "on" : ""}`} onClick={() => onToggleGame(g.id, !on)}>

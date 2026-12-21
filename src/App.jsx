@@ -6,6 +6,7 @@ import { canAdvance, canStart, lobbyRev, versusActive, versusTotal } from "./ver
 import PlayerPicker from "./components/PlayerPicker";
 import PlayerTag from "./components/PlayerTag";
 import Versus from "./components/Versus";
+import { playCounts } from "./gameSort";
 import Games from "./components/Games";
 import Stats from "./components/Stats";
 import Settings from "./components/Settings";
@@ -75,6 +76,7 @@ export default function App() {
   });
 
   const sessions = useMemo(() => sortSessions(data), [data]);
+  const counts = useMemo(() => playCounts(sessions), [sessions]);
   const latest = sessions[0];
   // The Versus being played right now, if any.
   const active = versusActive(latest) ? latest : null;
@@ -166,10 +168,11 @@ export default function App() {
                 label={active && sessionLabel(active, sessions)}
                 lobby={lobby}
                 me={me}
+                counts={counts}
                 {...versusActions}
               />
             )}
-            {view === "games" && <Games />}
+            {view === "games" && <Games counts={counts} />}
             {view === "stats" && <Stats sessions={sessions} />}
             {view === "settings" && <Settings onSave={(p) => store.savePlayers(p)} />}
           </main>
