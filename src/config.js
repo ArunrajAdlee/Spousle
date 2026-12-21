@@ -140,6 +140,26 @@ export const GAMES = [
     name: 'Hasee Bounce',
     url: 'https://www.neopets.com/games/game.phtml?game_id=368&size=regular&quality=high&play=true',
   },
+  {
+    id: 'find-otto',
+    name: 'Find Otto',
+    url: 'https://playdaily.org/otto',
+  },
+  {
+    id: 'traffic-jam',
+    name: 'Traffic Jam',
+    url: 'https://playdaily.org/play/traffic-jam',
+  },
+  {
+    id: 'color-logo',
+    name: 'Color Logo',
+    url: 'https://playdaily.org/color-logo',
+  },
+  {
+    id: 'high-horns',
+    name: 'High Horns',
+    url: 'https://highhorns.clevergoat.com/',
+  },
 ].sort((a, b) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
 ); // shown A–Z everywhere
