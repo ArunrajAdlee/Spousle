@@ -160,6 +160,21 @@ export const GAMES = [
     name: 'Thaalam',
     url: 'https://thaalam.arunraj-adlee.workers.dev/',
   },
+  {
+    id: 'sprint',
+    name: 'Sprint',
+    url: 'https://deansdaily.com/sprint/',
+  },
+  {
+    id: 'glimpse',
+    name: 'Glimpse',
+    url: 'https://deansdaily.com/glimpse/',
+  },
+  {
+    id: 'jetish',
+    name: 'Jetish',
+    url: 'https://jetish.com/play',
+  },
 ]
   // `added` remembers the order games were added to this list (for "Recently added" sorting).
   .map((g, i) => ({ ...g, added: i }))
