@@ -146,24 +146,26 @@ export const GAMES = [
     url: 'https://playdaily.org/otto',
   },
   {
-    id: 'traffic-jam',
-    name: 'Traffic Jam',
-    url: 'https://playdaily.org/play/traffic-jam',
-  },
-  {
     id: 'color-logo',
     name: 'Color Logo',
-    url: 'https://playdaily.org/color-logo',
+    url: 'https://dialed.gg/color2?pack=logos',
   },
   {
     id: 'high-horns',
     name: 'High Horns',
     url: 'https://highhorns.clevergoat.com/',
   },
+  {
+    id: 'thaalam',
+    name: 'Thaalam',
+    url: 'https://thaalam.arunraj-adlee.workers.dev/',
+  },
 ]
   // `added` remembers the order games were added to this list (for "Recently added" sorting).
   .map((g, i) => ({ ...g, added: i }))
-  .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })); // A–Z by default
+  .sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+  ); // A–Z by default
 
 // ─── Firebase ─────────────────────────────────────────────────────────────
 // Paste the config object from the Firebase console here.
